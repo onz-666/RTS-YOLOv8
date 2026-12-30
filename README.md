@@ -1,141 +1,173 @@
-# RTS-YOLOv8: Safety Operation Recognition in Railway Traction Power Supply System Based on Improved YOLOv8 Algorithm
+# RTS-YOLOv8: Lightweight Safety Equipment Detection in Railway Traction Power Maintenance Scenarios
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.8.2](https://img.shields.io/badge/Python-3.8.2-blue.svg)](https://www.python.org/downloads/)
-[![Ultralytics YOLOv8](https://img.shields.io/badge/Ultralytics-YOLOv8-red.svg)](https://github.com/ultralytics/ultralytics)
+## Description
 
-## Overview
+RTS-YOLOv8 is a lightweight object detection model for real-time safety equipment detection in railway traction power maintenance scenarios. Built on YOLOv8s, it detects eight categories: no helmet, helmet, safebelt, offground, ground, red armband, person, and safety clothes.
 
-Source code for RTS-YOLOv8, a YOLOv8-based model for real-time railway traction power supply system operation recognition (helmet, safebelt, safety clothes). Achieves mAP@0.5 0.949, 133 FPS on RTX 2080Ti.
+The proposed model introduces:
 
-## Dataset: Railway Traction Protective Equipment Dataset (RTPE)
+- a C2f-Universal Inverted Bottleneck (C2f-UIB) module with an enhanced coordinate attention mechanism (EnCoordAtt) and an SE-like gating mechanism in the backbone;
+- anti-aliasing space-to-depth convolution (AA-SPDConv) for efficient downsampling;
+- shallow feature P2 integration in the PAN-FPN neck;
+- the Powerful-IoU v2 (PIoUv2) loss function for bounding box regression.
 
-- **Size**: 9600 images/videos from urban cameras (Helmet Wearing Detection Dataset[1], High-altitude operation and safety belt wearing dataset[2], SFCHD-SCALE Dataset[3]).
-- **Classes**: 8 (no helmet, helmet, safebelt, offground, ground, red_armband, person, safety_clothes).
-- **Splits**: Train (8,000 imgs), Val (800), Test (800). YOLO format annotations.
-- **Access**: `./RTPE_DataSet.tar` (YAML config: `./rts_yolov8/RTPE_Dataset.yaml.yaml`).
-- **License**: CC-BY 4.0.
+On the Railway Traction Protective Equipment (RTPE) dataset, RTS-YOLOv8s achieves mAP@0.5 of 0.949 and mAP@0.5:0.95 of 0.708 with 9.94M parameters.
 
-Stats:
-| Split | Images |
-|-------|--------|
-| Train | 8000 |
-| Val   | 800   |
-| Test  | 800   |
+## Dataset Information
 
-### Sources
-The RTPE dataset is curated and annotated from the following public sources, with additional custom annotations for railway traction scenarios. All original datasets are cited and licensed appropriately.
+### RTPE Dataset
 
-- **[1] Safety Helmet Wearing Dataset** (njvisionpower, 2019): Images for helmet/no-helmet detection.  
-  [GitHub Repository](https://github.com/njvisionpower/Safety-Helmet-Wearing-Dataset) (CC-BY-SA 4.0).
+The Railway Traction Protective Equipment (RTPE) dataset is a reorganized and annotated dataset for safety equipment detection in railway traction power maintenance scenarios.
 
-- **[2] High-Altitude Work and Safety Belt Wearing Dataset** (Baidu AI Studio, n.d.): Data for safebelt and offground/ground annotations.  
-  [Baidu AI Studio](https://aistudio.baidu.com/datasetdetail/95663) (Open access, non-commercial use).
+- **Size**: 9,600 images
+- **Classes (8)**: no helmet, helmet, safebelt, offground, ground, red armband, person, safety_clothes
+- **Annotation format**: YOLO format
+- **Input resolution**: 640 x 640
+- **Split**: training 8,000 images, validation 800 images, test 800 images (10:1:1)
+- **Download**: [`RTPE_Dataset.tar`](./RTPE_Dataset.tar) (stored with Git LFS; about 1.07 GB). Run `git lfs install` and `git lfs pull` before downloading.
+- **License**: Creative Commons Attribution 4.0 International (CC-BY 4.0); see [`LICENSE.dataset`](./LICENSE.dataset) and https://creativecommons.org/licenses/by/4.0/legalcode
 
-- **[3] Large, Complex, and Realistic Safety Clothing and Helmet Detection Dataset** (Yu et al., 2023): Base for safety_clothes, red_armband, and person classes.  
-  [arXiv:2306.14975](https://arxiv.org/abs/2306.14975) (CC-BY 4.0).
+### Source Datasets
 
-For full details and licenses, see [LICENSE.dataset](LICENSE.dataset).
+The RTPE dataset was constructed from the following three publicly available datasets. The source datasets remain under their respective licenses and terms of use.
 
-## Installation
+1. **Safety Helmet Wearing Dataset (njvisionpower)** - https://github.com/njvisionpower/Safety-Helmet-Wearing-Dataset - MIT License
+2. **High-Altitude Work and Safety Belt Wearing Dataset (Baidu AI Studio)** - https://aistudio.baidu.com/datasetdetail/95663 - see the dataset page for its terms of use
+3. **SFCHD-SCALE Dataset** (Yu et al.) - https://github.com/lijfrank/SFCHD-SCALE - CC-BY 4.0; paper: arXiv:2306.02098 (https://arxiv.org/abs/2306.02098)
 
-1. Clone: `git clone https://github.com/onz-666/RTS-YOLOv8.git && cd RTS-YOLOv8`
-2. Env: `python -m venv venv && source venv/bin/activate`
-3. Deps: `pip install -r requirements.txt` (Ultralytics, PyTorch, tqdm).
-4. GPU: Add CUDA via PyTorch index.
+## Code Information
 
-## Training and Validation
+Repository structure:
 
-Use the `./train.py` script for training and validation. Edit the script to configure paths and hyperparameters before running.
-
-### Quick Start
-Run: `python train.py`
-
-**Example Configuration** (`train.py` key parameters):
-```python
-import os
-from ultralytics_mod.models.yolo import YOLO
-
-os.environ["CUDA_VISIBLE_DEVICES"] = "0, 1"
-
-project_save = "./runs/detect"  # Output directory
-data = "./rts_yolov8/RTPE_Dataset.yaml"  # Dataset YAML
+```text
+RTS-YOLOv8/
+├── train.py                     # Training and validation script
+├── predict.py                   # Batch inference script
+├── requirements.txt             # Python dependencies
+├── RTPE_dataset.yaml            # Dataset configuration (8 classes)
+├── RTPE_Dataset.tar             # RTPE dataset archive (Git LFS)
+├── rts_yolov8/                  # Model configuration files
+│   ├── yolov8s.yaml
+│   ├── yolov5s.yaml
+│   ├── rts_yolov8s.yaml
+│   ├── RTS-YOLOv8s+PIoU.yaml
+│   ├── RTS-YOLOv8s+PIoU+P2.yaml
+│   └── RTS-YOLOv8s+PIoU+P2+SPD.yaml
+├── ultralytics_mod/             # Modified Ultralytics implementation and model configs
+├── LICENSE                      # MIT License (code)
+├── LICENSE.dataset              # CC-BY 4.0 (RTPE dataset)
+└── README.md
 ```
 
-- **Output**: Weights and logs in `./runs/detect` (best.pt, results.csv).
-- **Time**: ~40 hours on RTX 2080Ti for 300 epochs.
-- **Metrics**: Precision, Recall, mAP in `./runs/detect/results.csv`. Validation auto-computed on val set.
+- `train.py` trains and validates a model with the Ultralytics-style `YOLO` API. Set `dataset[0]` to the dataset YAML path and select the desired model configuration in `model_config`. The full RTS-YOLOv8s configuration is `./rts_yolov8/RTS-YOLOv8s+PIoU+P2+SPD.yaml`.
+- `predict.py` runs batch inference on a directory of images. Update `image_dir`, `output_dir`, and `models` to match your local setup.
+- `rts_yolov8/` contains configuration files for the baseline and ablation variants of RTS-YOLOv8.
+- `ultralytics_mod/` contains the modified model implementation used by `train.py` and `predict.py`.
 
-## Inference (Prediction)
+## Usage Instructions
 
-Use `./predict.py` for inference. Edit the script to configure paths before running.
+### 1. Clone the repository
 
-### Quick Start
-Run: `python predict.py`
-
-**Example Configuration** (`predict.py` key parameters):
-```python
-from ultralytics_mod.models.yolo import YOLO
-import os
-import glob
-
-image_dir = './RTPE_Dataset/images/test'  # Input directory
-output_dir = './predict/results'  # Output directory
-models = ['./runs/detect/weights/best.pt']  # Model list
+```bash
+git lfs install
+git clone https://github.com/onz-666/RTS-YOLOv8.git
+cd RTS-YOLOv8
+git lfs pull
 ```
 
-- **Output**: Annotated images in `./val_folder/val_results/<model>/`; optional TXT labels.
-- **Supports**: Images/videos/webcam; multi-model for ensemble.
+### 2. Install dependencies
 
-## Results
-
-The RTS-YOLOv8s model demonstrates superior performance on the RTPE dataset, with improvements in accuracy and robustness over baselines. Key metrics include mAP@0.5: 0.949 (vs. 0.934 for YOLOv8s) and inference speed of 8.1 ms on RTX 2080Ti.
-
-### Performance Comparison of Detection Models
-
-| Models          | P     | R     | mAP@0.5 | mAP@0.5:0.95 | Params/M | FLOPs/G | Inference Speed /ms |
-|-----------------|-------|-------|---------|--------------|----------|---------|---------------------|
-| YOLOv3-tiny    | 0.921 | 0.760 | 0.830  | 0.585       | 12.13   | 18.9   | 3.5                |
-| YOLOv5s        | 0.930 | 0.879 | 0.928  | 0.675       | 9.13    | 24.1   | 4.6                |
-| YOLOv8s        | 0.936 | 0.882 | 0.933  | 0.688       | 11.13   | 28.5   | 5.6                |
-| YOLOv9s        | 0.925 | 0.890 | 0.936  | 0.693       | 7.17    | 26.7   | 6.0                |
-| YOLOv10s       | 0.921 | 0.869 | 0.925  | 0.682       | 8.04    | 24.5   | 3.4                |
-| **RTS-YOLOv8s**| **0.939** | **0.896** | **0.949** | **0.708** | **9.94** | **32.8** | **8.1** |
-
-### Comparison of Detection Results on the RTPE Dataset
-
-| Categories     | YOLOv8s (mAP@0.5) | RTS-YOLOv8s (mAP@0.5) |
-|----------------|-------------------|-----------------------|
-| **all**       | 0.934            | **0.949**            |
-| no helmet     | 0.928            | **0.940**            |
-| helmet        | 0.901            | **0.926**            |
-| safebelt      | 0.916            | **0.936**            |
-| offground     | 0.977            | 0.975                |
-| ground        | 0.951            | **0.958**            |
-| red armband   | 0.894            | **0.937**            |
-| person        | 0.957            | **0.966**            |
-| safety clothes| 0.944            | **0.954**            |
-
-## Citation
-
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
 ```
+
+### 3. Prepare the dataset
+
+```bash
+tar -xf RTPE_Dataset.tar
+```
+
+Extract the archive so that `images/train`, `images/val`, and `images/test` are available. Open `RTPE_dataset.yaml` and replace the placeholder `path:` with the local folder that contains `images/` (for example, `path: ./RTPE`). The file supplied in the repository contains an author-local absolute path and must be updated before training.
+
+### 4. Train and validate
+
+```bash
+python train.py
+```
+
+Before running, edit `train.py` to set:
+
+- `dataset[0]`: path to `RTPE_dataset.yaml`, for example `./RTPE_dataset.yaml`;
+- `model_config`: the model configuration to train (use `./rts_yolov8/RTS-YOLOv8s+PIoU+P2+SPD.yaml` for the full RTS-YOLOv8s configuration);
+- `project_save`: the output root directory;
+- `name`: the run name.
+
+The training configuration uses 300 epochs, batch size 8, SGD, momentum 0.9, learning rate 0.01, weight decay 0.0005, and input size 640 x 640. Weights and training logs (including `results.csv`) are written under the configured output directory (by default `./runs/detect_1012/RTS-YOLOv8s/`).
+
+### 5. Inference
+
+Edit `image_dir`, `output_dir`, and `models` in `predict.py`, then run:
+
+```bash
+python predict.py
+```
+
+Detection results are saved under `predict/results/`.
+
+## Requirements
+
+- Python 3.8.2
+- PyTorch 2.4.1 and torchvision 0.19.1 (see `requirements.txt` for the CUDA build used in our environment)
+- ultralytics 8.3.227
+- tqdm 4.67.1
+- seaborn 0.13.2
+- pandas 2.0.3
+- pytz 2025.2
+- tzdata 2025.2
+
+Install all dependencies with `pip install -r requirements.txt`.
+
+## Methodology
+
+### Data construction and preprocessing
+
+Images were randomly sampled from the three source datasets: 2,400 images from the Safety Helmet Wearing Dataset, 2,400 from the High-Altitude Work and Safety Belt Wearing Dataset, and 4,800 from the SFCHD-SCALE Dataset, giving 9,600 images in total. All images were uniformly resized to 640 x 640 pixels. The source annotations were merged into the eight RTPE categories and converted to YOLO format. The dataset was randomly divided into training, validation, and test sets at a ratio of 10:1:1 (8,000, 800, and 800 images, respectively). Mosaic data augmentation was applied during training.
+
+### Model
+
+RTS-YOLOv8 is built on YOLOv8s. In the backbone, the C2f-UIB module combines the C2f structure with the Universal Inverted Bottleneck, and EnCoordAtt strengthens multi-scale feature representation. AA-SPDConv is used as the downsampling component, and the shallow feature P2 is integrated into the PAN-FPN neck for small-target detection. The CIoU regression loss is replaced by PIoUv2.
+
+### Training setup
+
+Experiments used an NVIDIA GeForce RTX 2080 Ti (11 GB), PyTorch 2.4.1, 300 epochs, batch size 8, SGD, momentum 0.9, learning rate 0.01, weight decay 0.0005, 640 x 640 input, and Mosaic augmentation.
+
+## Citations
+
+If you use this code or the RTPE dataset, please cite our manuscript:
+
+```bibtex
 @article{hao2025rts,
-  title = {RTS-YOLOv8: Safety Operation Recognition in Railway Traction Power Supply System Based on Improved YOLOv8 Algorithm},
-  author = {Hao, Guicai and Lei, Zhe and Lu, Jian and Guo, Xinquan and Pei, Yalin},
-  journal = {},
-  volume = {},
-  number = {},
-  pages = {},
-  year = {},
-  publisher = {},
-  doi = {},
-  url = {}
+  title   = {RTS-YOLOv8: Lightweight Safety Equipment Detection in Railway Traction Power Maintenance Scenarios},
+  author  = {Hao, Guicai and Lei, Zhe and Lu, Jian and Guo, Xinquan and Pei, Yalin},
+  year    = {2025}
 }
 ```
 
-## License & Contact
-- **Code**: MIT License (see [LICENSE](LICENSE)).
-- **Dataset**: CC-BY 4.0 (see [LICENSE.dataset](LICENSE.dataset)).
-Contact: lei06z@163.com. Issues: GitHub.
+The three source datasets should also be cited:
 
-*Updated: Nov 2025*
+1. njvisionpower. Safety Helmet Wearing Dataset. https://github.com/njvisionpower/Safety-Helmet-Wearing-Dataset
+2. Baidu AI Studio. High-Altitude Work and Safety Belt Wearing Dataset. https://aistudio.baidu.com/datasetdetail/95663
+3. Yu, F. et al. Large, Complex, and Realistic Safety Clothing and Helmet Detection: Dataset and Method. arXiv:2306.02098, 2023. https://arxiv.org/abs/2306.02098
+
+Related software and methods include Ultralytics YOLOv8 (https://github.com/ultralytics/ultralytics), MobileNetV4, Coordinate Attention, and Powerful-IoU.
+
+## License & Contribution Guidelines
+
+- **Code**: MIT License; see [`LICENSE`](./LICENSE).
+- **RTPE dataset**: Creative Commons Attribution 4.0 International (CC-BY 4.0); see [`LICENSE.dataset`](./LICENSE.dataset).
+- **Third-party datasets**: the Safety Helmet Wearing Dataset, the High-Altitude Work and Safety Belt Wearing Dataset, and the SFCHD-SCALE Dataset remain subject to their own licenses and terms of use. See the links in **Dataset Information**.
+
+Contributions are welcome. Please open an issue or a pull request on GitHub for bug reports, suggestions, or improvements. For questions, contact Zhe Lei at lei06z@163.com.
